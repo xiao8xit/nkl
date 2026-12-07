@@ -1,0 +1,90 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#d3121c">
+  <title>СтройРезерв — стройматериалы в Чите</title>
+  <meta name="description" content="СтройРезерв в Чите — каталог стройматериалов с ценами, размерами и характеристиками. Официальный дилер производителей.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top__in">
+      <a class="brand" href="/" aria-label="СтройРезерв — на главную">
+        <img class="brand__logo" id="logoImg" src="/logo.png?v=4" alt="СтройРезерв" width="56" height="56">
+        <span class="brand__name" id="siteName">СтройРезерв</span>
+      </a>
+      <div class="contacts">
+        <a id="phone" href="#"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.2 15.2 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span id="phoneText"></span></a>
+        <span id="hours"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="dealer">
+    <div class="wrap dealer__in">
+      <span class="dealer__badge" id="dealerLine">Официальный дилер</span>
+      <span class="dealer__text">Производители: <strong id="brands"></strong></span>
+      <span class="dealer__city">Чита</span>
+    </div>
+  </div>
+
+  <main>
+    <section class="hero wrap">
+      <p class="hero__eyebrow">Кровля и стройматериалы · оптом и в розницу</p>
+      <h1 id="tagline">Стройматериалы в Чите: цены, размеры и наличие</h1>
+      <p class="hero__sub">Подберите материал по размеру и назначению, сравните цены и уточните наличие у менеджера.</p>
+    </section>
+
+    <div class="tools" id="tools">
+      <div class="wrap">
+        <label class="search">
+          <span class="visually-hidden">Поиск по каталогу</span>
+          <input id="q" type="search" placeholder="Поиск: OSB, пена…" autocomplete="off" enterkeyhint="search">
+        </label>
+        <section class="bar" aria-label="Фильтры">
+          <div class="chips" id="chips" role="group" aria-label="Категории"></div>
+          <label class="sort">
+            <span class="visually-hidden">Порядок</span>
+            <select id="sort">
+              <option value="default">Сортировка</option>
+              <option value="asc">Сначала дешевле</option>
+              <option value="desc">Сначала дороже</option>
+              <option value="name">По названию</option>
+            </select>
+          </label>
+        </section>
+      </div>
+    </div>
+
+    <section class="wrap" id="results">
+      <p class="count" id="count" aria-live="polite"></p>
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="empty" hidden>Ничего не найдено. Попробуйте другое слово или выберите «Все».</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <p id="note"></p>
+      <address id="address"></address>
+    </div>
+  </footer>
+
+  <button class="totop" id="totop" type="button" aria-label="Наверх" hidden>↑</button>
+
+  <dialog id="dlg" aria-labelledby="dlgTitle">
+    <button class="dlg__close" id="dlgClose" aria-label="Закрыть">×</button>
+    <div class="dlg__body" id="dlgBody"></div>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>
+
+
