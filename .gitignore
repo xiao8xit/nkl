@@ -9,5 +9,7 @@ data/config.backup.json
 data/db.backup.json
 data/db.before-*.json
 *.tmp
+auto-pull.ps1
+auto-pull.log
 .DS_Store
 Thumbs.db
