@@ -1,7 +1,7 @@
-@echo off
+﻿@echo off
 chcp 65001 >nul
-echo Текущая ссылка туннеля:
-type "C:\stroymat\tunnel-url.txt"
+echo Текущий URL туннеля:
+type "%~dp0tunnel-url.txt"
 echo.
 echo.
 echo Пароль localtunnel (если спросит):

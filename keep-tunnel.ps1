@@ -1,10 +1,12 @@
-$ErrorActionPreference = 'SilentlyContinue'
-$node = 'C:\Program Files\nodejs\node.exe'
-$lt = (Get-ChildItem 'C:\Users\*\AppData\Local\npm-cache\_npx\*\node_modules\localtunnel\bin\lt.js' -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
-$log = 'C:\stroymat\tunnel-watch.log'
-$out = 'C:\stroymat\tunnel.out.log'
-$err = 'C:\stroymat\tunnel.err.log'
-$urlFile = 'C:\stroymat\tunnel-url.txt'
+﻿$ErrorActionPreference = 'SilentlyContinue'
+$dir = $PSScriptRoot
+$node = (Get-Command node -ErrorAction SilentlyContinue).Source
+if (-not $node) { $node = 'C:\Program Files\nodejs\node.exe' }
+$lt = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'npm-cache\_npx\*\node_modules\localtunnel\bin\lt.js') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+$log = Join-Path $dir 'tunnel-watch.log'
+$out = Join-Path $dir 'tunnel.out.log'
+$err = Join-Path $dir 'tunnel.err.log'
+$urlFile = Join-Path $dir 'tunnel-url.txt'
 $preferred = 'stroymat-katalog-78'
 
 function Stop-Tunnel {
@@ -18,41 +20,41 @@ function Get-CurrentUrl {
 function Start-Tunnel {
   Stop-Tunnel
   Start-Sleep -Seconds 2
-  foreach ($args in @(
-    ('"' + $lt + '" --port 3000 --local-host 127.0.0.1 --subdomain ' + $preferred),
-    ('"' + $lt + '" --port 3000 --local-host 127.0.0.1')
-  )) {
-    Remove-Item $out,$err -Force -ErrorAction SilentlyContinue
-    Start-Process -FilePath $node -ArgumentList $args -WorkingDirectory 'C:\stroymat' -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err | Out-Null
-    Start-Sleep -Seconds 12
-    $u = Get-CurrentUrl
-    if ($u) {
-      $code = & curl.exe -sS -o NUL -w '%{http_code}' -H 'Bypass-Tunnel-Reminder: true' --max-time 15 "$u/api/catalog"
-      if ($code -eq '200') {
-        $u | Out-File -Encoding ascii -NoNewline $urlFile
-        "$(Get-Date -Format o) up $u" | Out-File -Append -Encoding utf8 $log
-        return $u
-      }
-      "$(Get-Date -Format o) bad url $u code=$code" | Out-File -Append -Encoding utf8 $log
-      Stop-Tunnel
-      Start-Sleep -Seconds 2
-    }
+  Remove-Item $out,$err -Force -ErrorAction SilentlyContinue
+  $args = '"' + $lt + '" --port 3000 --local-host 127.0.0.1 --subdomain ' + $preferred
+  Start-Process -FilePath $node -ArgumentList $args -WorkingDirectory $dir -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err | Out-Null
+  Start-Sleep -Seconds 12
+  $url = Get-CurrentUrl
+  if ($url) {
+    $url | Out-File -Encoding ascii -NoNewline $urlFile
+    Add-Content -Path $log -Encoding utf8 -Value ("$(Get-Date -Format s) STARTED $url")
+  } else {
+    Add-Content -Path $log -Encoding utf8 -Value ("$(Get-Date -Format s) START_FAILED")
   }
-  return $null
+}
+function Test-Home {
+  $url = Get-CurrentUrl
+  if (-not $url) { return $false }
+  try {
+    $r = curl.exe -sS -I --max-time 10 ($url + '/') 2>$null | Out-String
+    return ($r -match '200' -or $r -match '302' -or $r -match '307')
+  } catch { return $false }
 }
 
+Start-Tunnel
 $fail = 0
 while ($true) {
-  $u = Get-CurrentUrl
-  $ok = $false
-  if ($u) {
-    $code = & curl.exe -sS -o NUL -w '%{http_code}' -H 'Bypass-Tunnel-Reminder: true' --max-time 12 "$u/api/catalog"
-    if ($code -eq '200') { $ok = $true; $fail = 0 }
-  }
-  if (-not $ok) {
-    $fail++
-    "$(Get-Date -Format o) down fail=$fail url=$u" | Out-File -Append -Encoding utf8 $log
-    if ($fail -ge 2) { $null = Start-Tunnel; $fail = 0 }
-  }
   Start-Sleep -Seconds 30
+  $ok = Test-Home
+  if ($ok) {
+    $fail = 0
+    Add-Content -Path $log -Encoding utf8 -Value ("$(Get-Date -Format s) OK")
+  } else {
+    $fail++
+    Add-Content -Path $log -Encoding utf8 -Value ("$(Get-Date -Format s) FAIL $fail")
+    if ($fail -ge 2) {
+      Start-Tunnel
+      $fail = 0
+    }
+  }
 }
